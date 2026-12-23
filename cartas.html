@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz de Natal – Cartas</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px; font-family: "Segoe UI", Arial, sans-serif; background: #0f2a1d; color: #fff; }
+  h1 { text-align: center; margin: 0 0 6px; }
+  p.sub { text-align: center; margin: 0 0 20px; opacity: .8; }
+  .legenda { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 20px; }
+  .legenda span { padding: 4px 12px; border-radius: 20px; font-size: 13px; font-weight: 600; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; margin-bottom: 24px; }
+  .toolbar input { width: 90px; padding: 7px; border-radius: 6px; border: 0; font-size: 14px; }
+  .toolbar .info { min-width: 200px; text-align: center; font-weight: 600; }
+  button { background: #fff; color: #0f2a1d; border: 0; padding: 8px 18px; border-radius: 6px; font-weight: 700; cursor: pointer; }
+  button:disabled { opacity: .4; cursor: default; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); gap: 28px; max-width: 1400px; margin: 0 auto; }
+  .card { perspective: 1400px; height: 760px; cursor: pointer; }
+  .inner { position: relative; width: 100%; height: 100%; transition: transform .6s; transform-style: preserve-3d; }
+  .card.virada .inner { transform: rotateY(180deg); }
+  .face { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 14px; background: #fff; color: #222;
+          box-shadow: 0 6px 16px rgba(0,0,0,.4); overflow: hidden; display: flex; flex-direction: column; }
+  .titulo { background: #c2185b; color: #fff; text-align: center; font-weight: 800; padding: 8px; font-size: 15px; letter-spacing: .5px; }
+  .verso .titulo { background: #0f2a1d; }
+  .linha { flex: 1; display: flex; border-bottom: 1px solid #ddd; min-height: 0; }
+  .linha:last-of-type { border-bottom: 0; }
+  .faixa { width: 38px; flex: none; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; background: var(--cor); color: var(--txt); }
+  .conteudo { flex: 1; padding: 8px 12px; display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+  .cat { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .6px; color: var(--cor); margin-bottom: 2px; }
+  .pergunta { font-size: 14px; font-weight: 700; line-height: 1.3; margin: 0 0 6px; }
+  .opcoes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; font-size: 12px; }
+  .opcoes li b { color: var(--cor); margin-right: 3px; }
+  .resposta { font-size: 17px; font-weight: 800; color: #222; }
+  .rodape { text-align: center; font-size: 11px; color: #888; padding: 4px; background: #f5f5f5; }
+  .verso { transform: rotateY(180deg); }
+</style>
+</head>
+<body>
+<h1>🎄 Quiz de Natal – Cartas</h1>
+<p class="sub">Cada carta tem 6 perguntas, uma de cada tópico. Clique na carta para virar e ver as respostas.</p>
+<div class="legenda" id="legenda"></div>
+<div class="toolbar">
+  <button id="anterior">◀ Anterior</button>
+  <span class="info" id="info"></span>
+  <button id="proxima">Próxima ▶</button>
+  <input type="number" id="irPara" min="1" placeholder="Carta nº">
+  <button id="ir">Ir</button>
+  <button id="virarTodas">Virar todas</button>
+  <button id="mostrarTodas">Mostrar todas as cartas</button>
+</div>
+<div class="grid" id="grid"></div>
+
+<script src="cards.js"></script>
+<script src="cards-02.js"></script>
+<script>
+  const letras = ["A", "B", "C", "D"];
+  const POR_PAGINA_PADRAO = 12;
+  let POR_PAGINA = POR_PAGINA_PADRAO;
+  const LOTES = Array.from({ length: 5 }, (_, i) => `lote-${String(i + 1).padStart(2, "0")}.js`);
+  let pagina = 0;
+
+  document.getElementById("legenda").innerHTML = Object.values(CATEGORIAS)
+    .map(c => `<span style="background:${c.cor};color:${c.texto}">${c.nome}</span>`).join("");
+
+  // Carrega os lotes que existirem, em sequência; lotes ausentes são ignorados
+  function carregar(arquivo) {
+    return new Promise(resolve => {
+      const s = document.createElement("script");
+      s.src = arquivo;
+      s.onload = s.onerror = () => resolve();
+      document.body.appendChild(s);
+    });
+  }
+
+  function criarCarta(card) {
+    const el = document.createElement("div");
+    el.className = "card";
+
+    const linhasFrente = card.perguntas.map((p, i) => {
+      const cat = CATEGORIAS[p.cat];
+      return `<div class="linha" style="--cor:${cat.cor};--txt:${cat.texto}">
+        <div class="faixa">${i + 1}</div>
+        <div class="conteudo">
+          <div class="cat">${cat.nome}</div>
+          <p class="pergunta"></p>
+          ${p.opcoes ? `<ul class="opcoes">${p.opcoes.map((_, k) => `<li><b>${letras[k]})</b><span></span></li>`).join("")}</ul>` : ""}
+        </div>
+      </div>`;
+    }).join("");
+
+    const linhasVerso = card.perguntas.map((p, i) => {
+      const cat = CATEGORIAS[p.cat];
+      return `<div class="linha" style="--cor:${cat.cor};--txt:${cat.texto}">
+        <div class="faixa">${i + 1}</div>
+        <div class="conteudo">
+          <div class="cat">${cat.nome}</div>
+          <div class="resposta"></div>
+        </div>
+      </div>`;
+    }).join("");
+
+    el.innerHTML = `
+      <div class="inner">
+        <div class="face frente">
+          <div class="titulo">CARTA ${card.id} – PERGUNTAS</div>
+          ${linhasFrente}
+          <div class="rodape">clique para ver as respostas</div>
+        </div>
+        <div class="face verso">
+          <div class="titulo">CARTA ${card.id} – RESPOSTAS</div>
+          ${linhasVerso}
+          <div class="rodape">clique para voltar</div>
+        </div>
+      </div>`;
+
+    // textContent evita injeção de HTML a partir dos dados
+    el.querySelectorAll(".frente .linha").forEach((linha, i) => {
+      const p = card.perguntas[i];
+      linha.querySelector(".pergunta").textContent = p.pergunta;
+      if (p.opcoes) linha.querySelectorAll(".opcoes li span").forEach((s, k) => s.textContent = p.opcoes[k]);
+    });
+    el.querySelectorAll(".verso .linha").forEach((linha, i) => {
+      const p = card.perguntas[i];
+      linha.querySelector(".resposta").textContent = p.opcoes ? `${letras[p.resposta]}) ${p.opcoes[p.resposta]}` : p.resposta;
+    });
+
+    el.addEventListener("click", () => el.classList.toggle("virada"));
+    return el;
+  }
+
+  function totalPaginas() { return Math.max(1, Math.ceil(CARDS.length / POR_PAGINA)); }
+
+  function render() {
+    const grid = document.getElementById("grid");
+    grid.replaceChildren(...CARDS.slice(pagina * POR_PAGINA, (pagina + 1) * POR_PAGINA).map(criarCarta));
+    const ini = pagina * POR_PAGINA;
+    const fim = Math.min(ini + POR_PAGINA, CARDS.length);
+    document.getElementById("info").textContent =
+      `Cartas ${CARDS[ini].id}–${CARDS[fim - 1].id} de ${CARDS.length} (página ${pagina + 1}/${totalPaginas()})`;
+    document.getElementById("anterior").disabled = pagina === 0;
+    document.getElementById("proxima").disabled = pagina >= totalPaginas() - 1;
+    window.scrollTo(0, 0);
+  }
+
+  document.getElementById("anterior").addEventListener("click", () => { pagina--; render(); });
+  document.getElementById("proxima").addEventListener("click", () => { pagina++; render(); });
+  document.getElementById("ir").addEventListener("click", () => {
+    const n = parseInt(document.getElementById("irPara").value, 10);
+    const idx = CARDS.findIndex(c => c.id === n);
+    if (idx >= 0) { pagina = Math.floor(idx / POR_PAGINA); render(); }
+  });
+  document.getElementById("mostrarTodas").addEventListener("click", e => {
+    const todas = POR_PAGINA === POR_PAGINA_PADRAO;
+    POR_PAGINA = todas ? CARDS.length : POR_PAGINA_PADRAO;
+    pagina = 0;
+    e.target.textContent = todas ? "Voltar à paginação" : "Mostrar todas as cartas";
+    render();
+  });
+  document.getElementById("virarTodas").addEventListener("click", () => {
+    const cards = [...document.querySelectorAll(".card")];
+    const virar = cards.some(c => !c.classList.contains("virada"));
+    cards.forEach(c => c.classList.toggle("virada", virar));
+  });
+
+  (async () => {
+    for (const arquivo of LOTES) await carregar(arquivo);
+    CARDS.sort((a, b) => a.id - b.id);
+    render();
+  })();
+</script>
+</body>
+</html>

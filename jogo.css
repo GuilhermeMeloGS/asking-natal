@@ -1,0 +1,104 @@
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; padding: 20px; font-family: "Segoe UI", Arial, sans-serif; color: #fff; min-height: 100vh;
+       background: radial-gradient(circle at 20% 0%, #1d4d73 0, #0e2740 45%, #081726 100%) fixed; }
+.sub { text-align: center; margin: 0 0 20px; opacity: .85; }
+button { font: inherit; cursor: pointer; border: 0; border-radius: 8px; padding: 8px 14px; font-weight: 700; background: #fff; color: #0f2a1d; }
+button:disabled { opacity: .45; cursor: default; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #ffd54f; outline-offset: 2px; }
+.btn-grande { padding: 12px 22px; font-size: 17px; background: #c62828; color: #fff; box-shadow: 0 3px 0 #7f1d1d; }
+.btn-sec { background: #2a5b7e; color: #fff; }
+.painel { background: rgba(10, 36, 56, .82); border: 1px solid rgba(255,255,255,.12); border-radius: 14px; padding: 14px; margin-bottom: 14px; box-shadow: 0 6px 16px rgba(0,0,0,.35); }
+
+/* Marca */
+.marca { display: flex; flex-direction: column; align-items: center; margin-bottom: 4px; }
+.logo { margin: 0; font-size: 54px; line-height: 1; letter-spacing: 2px; font-weight: 900; color: #fff;
+        text-shadow: 0 3px 0 #c62828, 0 6px 14px rgba(0,0,0,.5); }
+.selo { margin-top: 6px; padding: 3px 14px; border-radius: 20px; background: #c62828; border: 2px solid #ffd54f; font-weight: 800; font-size: 14px; letter-spacing: 1px; }
+.marca.pequena { align-items: flex-start; margin: 0; }
+.marca.pequena .logo { font-size: 34px; }
+.marca.pequena .selo { font-size: 11px; margin-top: 2px; padding: 1px 10px; }
+
+/* Configuração */
+.config, .regras { max-width: 640px; margin-left: auto; margin-right: auto; }
+.linha-config { display: flex; justify-content: space-between; align-items: center; font-weight: 700; margin-bottom: 14px; }
+.linha-config select { font: inherit; padding: 6px 10px; border-radius: 6px; }
+.jogador-config { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
+.jogador-config .num { width: 26px; height: 26px; border-radius: 50%; background: #2a5b7e; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; flex: none; }
+.jogador-config .nome { flex: 1; padding: 8px; border-radius: 6px; border: 0; font: inherit; min-width: 0; }
+.jogador-config .cor { width: 54px; height: 38px; border: 0; padding: 0; background: none; cursor: pointer; }
+.erro { color: #ff8a80; min-height: 1.3em; margin: 6px 0 10px; font-weight: 600; }
+.regras summary { cursor: pointer; font-weight: 700; }
+.regras ul { margin: 10px 0 0; padding-left: 20px; line-height: 1.5; }
+
+/* Jogo */
+.topo { display: flex; justify-content: space-between; align-items: center; max-width: 1400px; margin: 0 auto 14px; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 18px; max-width: 1400px; margin: 0 auto; align-items: start; }
+@media (max-width: 1000px) { .layout { grid-template-columns: 1fr; } }
+
+.tabuleiro { border-radius: 22px; box-shadow: 0 10px 30px rgba(0,0,0,.55), 0 0 0 5px #7a1f1f, 0 0 0 8px #ffd54f; overflow: hidden; background: #0b1f3a; }
+.svg-tabuleiro { display: block; width: 100%; height: auto; }
+.ficha-svg { transition: transform .22s ease-out; }
+.ficha-svg.ativa circle { animation: pulso-svg .9s infinite alternate; }
+@keyframes pulso-svg { from { stroke: #fff; stroke-width: 3; } to { stroke: #ffd54f; stroke-width: 5; } }
+.neve circle { animation: queda linear infinite; }
+@keyframes queda { from { transform: translateY(-20px); } to { transform: translateY(830px); } }
+@media (prefers-reduced-motion: reduce) { .neve circle, .ficha-svg.ativa circle { animation: none; } .ficha-svg { transition: none; } }
+
+.ficha { width: 20px; height: 20px; border-radius: 50%; background: var(--cor); border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.6); display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; color: #fff; text-shadow: 0 0 2px #000; flex: none; }
+
+/* Lateral */
+.lateral .painel:last-child { margin-bottom: 0; }
+.jogador-placar { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; margin-bottom: 4px; }
+.jogador-placar.atual { background: rgba(255,255,255,.12); outline: 2px solid #ffd54f; }
+.jogador-placar .nome { flex: 1; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jogador-placar .info { font-size: 13px; opacity: .9; white-space: nowrap; }
+.vez { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font-size: 20px; }
+.status { opacity: .85; margin-bottom: 10px; font-size: 14px; }
+.grade-temas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.btn-tema { background: var(--cor); color: var(--txt); padding: 12px 8px; }
+.dados { display: flex; gap: 14px; justify-content: center; margin: 10px 0; flex-wrap: wrap; }
+.bloco-dado { text-align: center; font-size: 12px; opacity: .9; }
+.dado { width: 84px; height: 84px; border-radius: 16px; background: #fff; color: #222; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 800; box-shadow: 0 4px 10px rgba(0,0,0,.4); margin-bottom: 4px; }
+.dado.passos { font-size: 40px; }
+.dado.tema { font-size: 30px; background: var(--cor); color: var(--txt); }
+.dado.tema small { font-size: 11px; font-weight: 700; }
+.linha-reroll { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 10px 0; font-size: 13px; }
+.linha-reroll button { padding: 6px 10px; font-size: 13px; background: #80deea; }
+.pergunta-card { background: #fff; color: #222; border-radius: 12px; overflow: hidden; margin-top: 8px; }
+.pergunta-topo { background: var(--cor); color: var(--txt); padding: 8px 12px; font-weight: 800; text-transform: uppercase; font-size: 13px; letter-spacing: .5px; }
+.pergunta-texto { margin: 0; padding: 12px; font-size: 17px; font-weight: 700; line-height: 1.35; }
+.opcoes { list-style: none; margin: 0; padding: 0 12px 12px; display: grid; gap: 6px; }
+.opcoes button { width: 100%; text-align: left; background: #eef3ef; color: #222; font-weight: 600; }
+.opcoes button b { color: var(--cor); margin-right: 4px; }
+.opcoes button.certa { background: #2e9e44; color: #fff; }
+.opcoes button.certa b { color: #fff; }
+.opcoes button.errada { background: #d32f2f; color: #fff; }
+.opcoes button.errada b { color: #fff; }
+.livre { padding: 0 12px 12px; }
+.livre .resposta-livre { background: #eef3ef; padding: 10px; border-radius: 8px; font-weight: 800; font-size: 18px; margin-bottom: 8px; }
+.livre .dica { font-size: 12px; color: #666; margin: 0 0 8px; }
+.livre .duas { display: flex; gap: 8px; }
+.livre .duas button { flex: 1; }
+.btn-acertou { background: #2e9e44; color: #fff; }
+.btn-errou { background: #d32f2f; color: #fff; }
+.mensagem { margin: 10px 0; padding: 10px; border-radius: 8px; background: #2a5b7e; font-weight: 600; line-height: 1.4; }
+.mensagem.ok { background: #1b5e20; }
+.mensagem.ruim { background: #7f1d1d; }
+.btn-proximo { width: 100%; padding: 12px; font-size: 16px; background: #ffd54f; }
+
+/* Histórico */
+.log h3 { margin: 0 0 10px; font-size: 14px; letter-spacing: .5px; text-transform: uppercase; opacity: .85; }
+.historico { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: 230px; overflow-y: auto; }
+.historico li { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 10px; background: rgba(255,255,255,.07); border-left: 5px solid var(--cor); }
+.historico .quem { flex: 1; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.historico .badge { padding: 3px 10px; border-radius: 20px; font-size: 13px; font-weight: 800; white-space: nowrap; }
+.historico .badge.ganhou { background: #2e9e44; }
+.historico .badge.errou { background: #c62828; }
+.historico .badge.neutro { background: #546e7a; }
+.historico .vazio { display: block; opacity: .6; border-left-color: transparent; font-size: 13px; }
+
+.overlay { position: fixed; inset: 0; background: rgba(0,0,0,.75); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 10; }
+.caixa-vitoria { background: #0e2740; border: 3px solid #ffd54f; border-radius: 16px; padding: 28px; text-align: center; max-width: 520px; }
+.caixa-vitoria h2 { margin: 0 0 18px; font-size: 26px; }
+.acoes { display: flex; flex-direction: column; gap: 10px; }

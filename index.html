@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asking – Versão Natal</title>
+<link rel="stylesheet" href="jogo.css">
+</head>
+<body>
+
+<!-- Tela de configuração -->
+<section id="tela-config" class="tela">
+  <div class="marca">
+    <h1 class="logo">Asking</h1>
+    <span class="selo">🎄 Versão Natal</span>
+  </div>
+  <p class="sub">Jogo de tabuleiro com perguntas. Chegue primeiro à casa 50!</p>
+
+  <div class="painel config">
+    <label class="linha-config">
+      Quantidade de jogadores
+      <select id="qtd">
+        <option value="2">2</option><option value="3">3</option><option value="4" selected>4</option>
+        <option value="5">5</option><option value="6">6</option>
+      </select>
+    </label>
+    <div id="lista-jogadores"></div>
+    <p id="erro-config" class="erro" role="alert"></p>
+    <button id="comecar" class="btn-grande">▶ Começar o jogo</button>
+  </div>
+
+  <details class="painel regras">
+    <summary>📖 Regras</summary>
+    <ul>
+      <li><b>Sua vez:</b> role os dois dados. O <b>dado de casas</b> (1, 1, 2, 2, 3 ou 4) diz quanto você anda e o <b>dado de temas</b> sorteia o tema da pergunta.</li>
+      <li><b>Responda:</b> se acertar, você anda o número de casas do dado e aplica o efeito da casa onde parou. Se errar, fica parado.</li>
+      <li><b>Reroll:</b> cada jogador começa com 1. Cada reroll pode ser usado para <b>rolar o dado de casas</b> de novo, <b>rolar o dado de temas</b> de novo ou <b>trocar a carta</b> (pergunta).</li>
+      <li><b>Casas especiais:</b> 😴 Descanso (perde a próxima vez), ⏩ Avance 1 ou 2, ⏪ Volte 1 ou 2, 🎯 Escolha o tema (na próxima vez, sem dado de temas), 🎭 Rival escolhe (o próximo jogador escolhe o seu tema na próxima vez) e 🔁 +1 reroll.</li>
+      <li>Avançar ou voltar por efeito de casa <b>não</b> aciona a casa seguinte.</li>
+      <li><b>Vence</b> quem chegar à casa 50 (ou passar dela) primeiro.</li>
+      <li>Perguntas sem alternativas: o jogador diz a resposta, clica em “Mostrar resposta” e o grupo confirma se acertou ou errou.</li>
+    </ul>
+  </details>
+</section>
+
+<!-- Tela do jogo -->
+<section id="tela-jogo" class="tela" hidden>
+  <header class="topo">
+    <div class="marca pequena">
+      <h1 class="logo">Asking</h1>
+      <span class="selo">🎄 Versão Natal</span>
+    </div>
+    <button id="novo-jogo" class="btn-sec">⚙ Novo jogo</button>
+  </header>
+  <main class="layout">
+    <div class="area-tabuleiro">
+      <div id="tabuleiro" class="tabuleiro"></div>
+    </div>
+    <aside class="lateral">
+      <div id="placar" class="painel"></div>
+      <div id="painel-turno" class="painel"></div>
+      <div id="log" class="painel log"></div>
+    </aside>
+  </main>
+</section>
+
+<!-- Vitória -->
+<div id="vitoria" class="overlay" hidden>
+  <div class="caixa-vitoria">
+    <h2 id="texto-vitoria"></h2>
+    <div class="acoes">
+      <button id="jogar-de-novo" class="btn-grande">🔄 Jogar de novo (mesmos jogadores)</button>
+      <button id="reconfigurar" class="btn-sec">⚙ Novo jogo</button>
+    </div>
+  </div>
+</div>
+
+<script src="cards.js"></script>
+<script src="cards-02.js"></script>
+<script src="lote-01.js"></script>
+<script src="lote-02.js"></script>
+<script src="lote-03.js"></script>
+<script src="lote-04.js"></script>
+<script src="lote-05.js"></script>
+<script src="motor.js"></script>
+<script src="tabuleiro.js"></script>
+<script src="jogo.js"></script>
+</body>
+</html>

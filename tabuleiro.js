@@ -22,6 +22,8 @@ const Tabuleiro = (() => {
     { fundo: "#2f9e57", texto: "#fff" }, { fundo: "#f6faff", texto: "#35506b" }
   ];
   const OFFSETS = [[-14, -13], [14, -13], [-14, 13], [14, 13], [0, 0], [0, 29]];
+  // 7 a 10 fichas na mesma casa: 4 fileiras (3-2-3-2)
+  const OFFSETS_10 = [[-22, -27], [0, -27], [22, -27], [-11, -9], [11, -9], [-22, 9], [0, 9], [22, 9], [-11, 27], [11, 27]];
 
   function svg(tag, attrs = {}, ...filhos) {
     const e = document.createElementNS(NS, tag);
@@ -240,7 +242,8 @@ const Tabuleiro = (() => {
       for (const [casa, lista] of Object.entries(ocupantes)) {
         lista.forEach((i, idx) => {
           const base = posicoes[Number(casa)];
-          const off = lista.length === 1 ? [0, 0] : OFFSETS[idx % OFFSETS.length];
+          const tabela = lista.length > 6 ? OFFSETS_10 : OFFSETS;
+          const off = lista.length === 1 ? [0, 0] : tabela[idx % tabela.length];
           fichas[i].style.transform = `translate(${(base.x + off[0]).toFixed(1)}px, ${(base.y + off[1]).toFixed(1)}px)`;
         });
       }

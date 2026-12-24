@@ -3,7 +3,7 @@
   const $ = s => document.querySelector(s);
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const LETRAS = ["A", "B", "C", "D"];
-  const PALETA = ["#e53935", "#1e88e5", "#43a047", "#fdd835", "#8e24aa", "#fb8c00"];
+  const PALETA = ["#e53935", "#1e88e5", "#43a047", "#fdd835", "#8e24aa", "#fb8c00", "#00acc1", "#ec407a", "#795548", "#9ccc65"];
   const EMOJI_TEMA = { entretenimento: "🎬", historia: "🏛️", natal: "🎄", ciencias: "🔬", esportes: "⚽", geografia: "🌍" };
   let jogo = null, config = null, visual = [], ocupado = false, ui = novoUi(), logMsgs = [], tab = null;
 

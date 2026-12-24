@@ -4,7 +4,7 @@ const Motor = (() => {
   const TOTAL = 50;                              // casa final
   const FACES_PASSOS = [1, 1, 2, 2, 3, 4];       // dado de casas: 2 lados "1", 2 lados "2", 1 lado "3", 1 lado "4"
   const TEMAS = ["entretenimento", "historia", "natal", "ciencias", "esportes", "geografia"]; // 1 face por tema
-  const MIN_JOGADORES = 2, MAX_JOGADORES = 6;
+  const MIN_JOGADORES = 2, MAX_JOGADORES = 10;
 
   // Casas 1..49 com efeito (as demais são normais; a 50 é a final)
   const LAYOUT = {

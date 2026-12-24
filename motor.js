@@ -50,8 +50,10 @@ const Motor = (() => {
   function novoJogo(jogadores, cards, rng = Math.random) {
     if (!Array.isArray(jogadores) || jogadores.length < MIN_JOGADORES || jogadores.length > MAX_JOGADORES)
       throw new Error(`O jogo precisa de ${MIN_JOGADORES} a ${MAX_JOGADORES} jogadores`);
+    const pecas = jogadores.map(j => j.peca).filter(Boolean);
+    if (new Set(pecas).size !== pecas.length) throw new Error("Cada jogador precisa de um bonequinho diferente");
     const estado = {
-      jogadores: jogadores.map(j => ({ nome: j.nome, cor: j.cor, pos: 0, rerolls: 1, pular: false, escolha: null })),
+      jogadores: jogadores.map(j => ({ nome: j.nome, cor: j.cor, peca: j.peca || "", pos: 0, rerolls: 1, pular: false, escolha: null })),
       vez: 0, fase: "rolar", turno: null, vencedor: null, turnos: 1, rng,
       baralho: criarBaralho(cards, rng)
     };

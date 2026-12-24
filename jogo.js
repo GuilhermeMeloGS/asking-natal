@@ -4,6 +4,15 @@
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const LETRAS = ["A", "B", "C", "D"];
   const PALETA = ["#e53935", "#1e88e5", "#43a047", "#fdd835", "#8e24aa", "#fb8c00", "#00acc1", "#ec407a", "#795548", "#9ccc65"];
+  const PECAS = [
+    { emoji: "🎅", nome: "Papai Noel" }, { emoji: "🤶", nome: "Mamãe Noel" }, { emoji: "🧝", nome: "Elfo" },
+    { emoji: "🧝‍♀️", nome: "Elfa" }, { emoji: "🦌", nome: "Rena" }, { emoji: "⛄", nome: "Boneco de neve" },
+    { emoji: "🎄", nome: "Pinheirinho" }, { emoji: "🎁", nome: "Presente" }, { emoji: "🔔", nome: "Sino" },
+    { emoji: "⭐", nome: "Estrela" }, { emoji: "❄️", nome: "Floco de neve" }, { emoji: "🍪", nome: "Biscoito" },
+    { emoji: "🥛", nome: "Leite" }, { emoji: "🧦", nome: "Meia" }, { emoji: "🕯️", nome: "Vela" },
+    { emoji: "👼", nome: "Anjinho" }, { emoji: "🐧", nome: "Pinguim" }, { emoji: "🧸", nome: "Ursinho" },
+    { emoji: "🧣", nome: "Cachecol" }, { emoji: "🍭", nome: "Pirulito" }
+  ];
   const EMOJI_TEMA = { entretenimento: "🎬", historia: "🏛️", natal: "🎄", ciencias: "🔬", esportes: "⚽", geografia: "🌍" };
   let jogo = null, config = null, visual = [], ocupado = false, ui = novoUi(), logMsgs = [], tab = null;
 
@@ -31,14 +40,19 @@
   function montarConfig() {
     const lista = $("#lista-jogadores");
     const anteriores = [...lista.querySelectorAll(".jogador-config")].map(l => ({
-      nome: l.querySelector(".nome").value, cor: l.querySelector(".cor").value
+      nome: l.querySelector(".nome").value, cor: l.querySelector(".cor").value, peca: l.dataset.peca
     }));
     const qtd = parseInt($("#qtd").value, 10);
     lista.replaceChildren();
+    const usadas = new Set();
     for (let i = 0; i < qtd; i++) {
       const ant = anteriores[i] || (config && config[i]);
-      lista.append(el("div", { class: "jogador-config" },
+      let peca = ant && ant.peca;
+      if (!PECAS.some(p => p.emoji === peca) || usadas.has(peca)) peca = PECAS.find(p => !usadas.has(p.emoji)).emoji;
+      usadas.add(peca);
+      lista.append(el("div", { class: "jogador-config", "data-peca": peca },
         el("span", { class: "num" }, String(i + 1)),
+        el("button", { type: "button", class: "btn-peca", title: "Escolher o bonequinho", "aria-label": `Bonequinho do jogador ${i + 1}`, onclick: e => abrirSeletor(e.currentTarget.parentElement) }, peca),
         el("input", { type: "text", class: "nome", maxlength: "20", value: ant ? ant.nome : `Jogador ${i + 1}`, "aria-label": `Nome do jogador ${i + 1}` }),
         el("input", { type: "color", class: "cor", value: ant ? ant.cor : PALETA[i], "aria-label": `Cor do jogador ${i + 1}` })
       ));
@@ -47,12 +61,30 @@
 
   function lerConfig() {
     const linhas = [...document.querySelectorAll(".jogador-config")];
-    const jogadores = linhas.map(l => ({ nome: l.querySelector(".nome").value.trim().replace(/\s+/g, " "), cor: l.querySelector(".cor").value.toLowerCase() }));
+    const jogadores = linhas.map(l => ({ nome: l.querySelector(".nome").value.trim().replace(/\s+/g, " "), cor: l.querySelector(".cor").value.toLowerCase(), peca: l.dataset.peca }));
     if (jogadores.some(j => !j.nome)) return { erro: "Todos os jogadores precisam de um nome." };
     if (jogadores.some(j => !corValida(j.cor))) return { erro: "Cor inválida." };
     if (new Set(jogadores.map(j => j.nome.toLowerCase())).size !== jogadores.length) return { erro: "Os nomes precisam ser diferentes." };
     if (new Set(jogadores.map(j => j.cor)).size !== jogadores.length) return { erro: "Cada jogador precisa de uma cor diferente." };
+    if (jogadores.some(j => !PECAS.some(p => p.emoji === j.peca)) || new Set(jogadores.map(j => j.peca)).size !== jogadores.length)
+      return { erro: "Cada jogador precisa de um bonequinho diferente." };
     return { jogadores };
+  }
+
+  /* ---------- Seletor de bonequinho ---------- */
+  function abrirSeletor(linha) {
+    const outras = new Set([...document.querySelectorAll(".jogador-config")].filter(l => l !== linha).map(l => l.dataset.peca));
+    $("#grade-pecas").replaceChildren(...PECAS.map(p => el("button", {
+      type: "button", class: p.emoji === linha.dataset.peca ? "atual" : "", disabled: outras.has(p.emoji), title: p.nome,
+      onclick: () => {
+        linha.setAttribute("data-peca", p.emoji);
+        linha.querySelector(".btn-peca").textContent = p.emoji;
+        $("#seletor-peca").hidden = true;
+      }
+    }, el("span", { class: "emoji" }, p.emoji), p.nome)));
+    $("#seletor-peca").hidden = false;
+    const atual = $("#grade-pecas .atual");
+    if (atual) atual.focus();
   }
 
   /* ---------- Início / fim ---------- */
@@ -84,7 +116,7 @@
     jogo.jogadores.forEach((j, i) => {
       const estados = (j.pular ? " 😴" : "") + (j.escolha === "self" ? " 🎯" : "") + (j.escolha === "rival" ? " 🎭" : "");
       p.append(el("div", { class: `jogador-placar${i === jogo.vez ? " atual" : ""}` },
-        el("span", { class: "ficha", vars: { "--cor": j.cor } }, j.nome.charAt(0).toUpperCase()),
+        el("span", { class: "ficha", vars: { "--cor": j.cor } }, j.peca),
         el("span", { class: "nome" }, j.nome),
         el("span", { class: "info" }, `casa ${j.pos} · 🔁 ${j.rerolls}${estados}`)));
     });
@@ -158,7 +190,7 @@
     p.replaceChildren();
     if (!jogo || jogo.fase === "fim_jogo" && !ui.mensagem) return;
     const j = jogadorAtual(), t = jogo.turno;
-    p.append(el("h2", { class: "vez" }, el("span", { class: "ficha", vars: { "--cor": j.cor } }, j.nome.charAt(0).toUpperCase()), `Vez de ${j.nome}`),
+    p.append(el("h2", { class: "vez" }, el("span", { class: "ficha", vars: { "--cor": j.cor } }, j.peca), `Vez de ${j.nome}`),
       el("div", { class: "status" }, `Casa ${j.pos} · 🔁 ${j.rerolls} reroll(s)`));
 
     if (jogo.fase === "escolher_tema") {
@@ -303,6 +335,9 @@
   $("#novo-jogo").addEventListener("click", () => {
     if (window.confirm("Abandonar a partida atual e configurar um novo jogo?")) mostrarTela("config");
   });
+  $("#fechar-peca").addEventListener("click", () => { $("#seletor-peca").hidden = true; });
+  $("#seletor-peca").addEventListener("click", e => { if (e.target.id === "seletor-peca") $("#seletor-peca").hidden = true; });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") $("#seletor-peca").hidden = true; });
   $("#jogar-de-novo").addEventListener("click", () => iniciar(config));
   $("#reconfigurar").addEventListener("click", () => { $("#vitoria").hidden = true; mostrarTela("config"); });
 

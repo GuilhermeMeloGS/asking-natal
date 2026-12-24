@@ -225,8 +225,8 @@ const Tabuleiro = (() => {
     const fichas = jogadores.map(j => {
       const f = svg("g", { class: "ficha-svg", filter: "url(#sombra)" },
         svg("title", {}, ""),
-        svg("circle", { r: 13, fill: j.cor, stroke: "#fff", "stroke-width": 3 }),
-        texto({ y: 4.5, "text-anchor": "middle", "font-size": 13, "font-weight": 800, fill: "#fff", stroke: "rgba(0,0,0,.65)", "stroke-width": 0.8, "paint-order": "stroke" }, j.nome.charAt(0).toUpperCase()));
+        svg("circle", { class: "anel", r: 17, fill: "#fff", stroke: j.cor, "stroke-width": 5 }),
+        texto({ y: 7, "text-anchor": "middle", "font-size": 21 }, j.peca || j.nome.charAt(0).toUpperCase()));
       f.querySelector("title").textContent = j.nome;
       camadaFichas.append(f);
       return f;
@@ -244,7 +244,8 @@ const Tabuleiro = (() => {
           const base = posicoes[Number(casa)];
           const tabela = lista.length > 6 ? OFFSETS_10 : OFFSETS;
           const off = lista.length === 1 ? [0, 0] : tabela[idx % tabela.length];
-          fichas[i].style.transform = `translate(${(base.x + off[0]).toFixed(1)}px, ${(base.y + off[1]).toFixed(1)}px)`;
+          const escala = lista.length === 1 ? 1 : lista.length > 6 ? 0.62 : 0.8;   // várias na mesma casa: pinos menores
+          fichas[i].style.transform = `translate(${(base.x + off[0]).toFixed(1)}px, ${(base.y + off[1]).toFixed(1)}px) scale(${escala})`;
         });
       }
       fichas.forEach((f, i) => f.classList.toggle("ativa", i === vez));
